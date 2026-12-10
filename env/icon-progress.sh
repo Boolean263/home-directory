@@ -8,7 +8,7 @@
 # This *only* works in Windows Terminal and similar; there's a DLL
 # and whatnot for more direct control.
 # (It's been observed to work on the terminal used by `git bash`
-# but not by mintty.)
+# and by mintty, but not through tmux.)
 
 icon_progress() {
     local st=1  # state: 0=reset 1=progress 2=error 3=indeterminate 4=paused
