@@ -31,12 +31,13 @@ if vim.lsp then
 
     --[[
     Default keymaps (from
-    <https://vonheikemen.github.io/learn-nvim/feature/lsp-setup.html>):
+    <https://vonheikemen.github.io/learn-nvim/feature/lsp-setup.html>
+    but also see `:help lsp-defaults`):
 
     Vim built-ins enhanced for LSP:
         <C-]>       Go to definition
         gq          Format selected text
-        K           Help for symbol undedr cursor
+        K           Help for symbol under cursor (use this more often!)
         <C-X><C-O>  Trigger code completion (Insert mode)
 
     Neovim additional mappings:
@@ -45,11 +46,13 @@ if vim.lsp then
         grr         Lists all the references of the symbol under the cursor
         gri         Lists all the implementations for the symbol under the cursor
         grt         Jump to the definition of the type symbol under the cursor
+        grx         Code lens? What is this?
         gO          Lists all symbols in the current buffer
         <C-S>       In insert mode, display function signature under the cursor
         [d          Jump to previous diagnostic in the current buffer
         ]d          Jump to next diagnostic in the current buffer
-        <C-W>d      Show error/warning message in the line under the cursor
+        <C-W>d      Show diagnostic message in the line under the cursor
+                    (see `:help CTRL-W_d-default`)
     --]]
     -- I use <C-S> for other things, so remap this function
     vim.keymap.set({'i','s'}, '<C-F>', function()
