@@ -8,7 +8,7 @@
 # This *only* works in Windows Terminal and similar; there's a DLL
 # and whatnot for more direct control.
 # (It's been observed to work on the terminal used by `git bash`
-# and by mintty, but not through tmux.)
+# and by mintty.)
 
 icon_progress() {
     local st=1  # state: 0=reset 1=progress 2=error 3=indeterminate 4=paused
@@ -43,5 +43,20 @@ icon_progress() {
         printf "\e]9;4;%u;%u\e\\" "$st" "$pr"
     else
         printf "\e]9;4;%u\e\\" "$st"
+    fi | tmux_escape
+}
+
+# If tmux is running, tell it to pass through this sequence.
+# Requires the option 'allow-passthrough' to be either
+# 'on' (passthrough only if the pane is visible) or
+# 'all' (passthrough unconditionally).
+# This may get moved to a different file eventually.
+tmux_escape() {
+    if [ -n "$TMUX" ] ; then
+        printf '\ePtmux;'
+        sed -E 's/\x1b/\x1b\x1b/g'
+        printf '\e\\'
+    else
+        cat
     fi
 }
