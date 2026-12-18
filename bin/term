@@ -23,17 +23,16 @@
 
 # My global settings, which can be overridden by command-line options.
 FONTFACE="Iosevka Fixed"
-FONTSIZE="10"
+FONTSIZE="12"
 GEOMETRY="85x56"
 
 # My preferred terminals, in order.
 PREFERRED_TERMS='
+    mintty
     alacritty
-    st stterm
     xfce4-terminal
-    urxvt rxvt-unicode rxvt
-    xterm
     gnome-terminal
+    xterm
 '
 # Terminals I've taken out of the rotation can be pasted here for reference.
 : '
@@ -42,6 +41,8 @@ PREFERRED_TERMS='
     mate-terminal
     kitty
     wezterm
+    st stterm
+    urxvt rxvt-unicode rxvt
 '
 
 usage()
@@ -98,7 +99,7 @@ GY="${GEOMETRY#*x}"
 
 # Figure out which of my preferred terms is installed, in order
 # shellcheck disable=SC2086
-TERMEMU="$(which $PREFERRED_TERMS 2>/dev/null | head -1)"
+TERMEMU="$(command -v $PREFERRED_TERMS 2>/dev/null | head -1)"
 if [ -n "$dowhich" ]; then
     if [ -n "$TERMEMU" ] ; then
         echo "$TERMEMU"
@@ -157,6 +158,19 @@ case "$TERMEMU" in
             -o "initial_window_height=$GY" \
             ${1+"$@"}
     ;;
+    *mintty)
+        # Mintty: https://mintty.github.io/
+        # Terminal designed for (and shipping with) cygwin, msys2, etc.
+        # Actually kind of spiffy.
+        # I do remember having to configure the Backspace behaviour to
+        # "fix" it from sending ^_, but I don't see how I did that now.
+        # Config is in ~/.config/mintty/config
+        exec "$TERMEMU" \
+            -s "$GEOMETRY" \
+            --fn "$FONTFACE" \
+            --fs "$FONTSIZE" \
+            ${1+-e "$@"}
+    ;;
     */st|*/stterm)
         # "suckless" simple terminal.
         # https://st.suckless.org/
@@ -194,8 +208,9 @@ case "$TERMEMU" in
         exec "$TERMEMU" -geometry "$GEOMETRY" -fn "xft:$FONTFACE:size=$FONTSIZE" ${1+-e "$@"}
     ;;
     */xterm)
-        # The good old classic xterm. Pretty much guaranteed to be on
-        # any system. Supports 256 colours, and Ctrl-Backspace.
+        # The good old classic xterm. Once was guaranteed to be on
+        # any system. Nowadays you may need to install a "legacy" package to get it.
+        # Supports 256 colours, and Ctrl-Backspace.
         # Piss-poor unicode support though, so it's fairly low on my list.
         # To support SendEvents, add `-xrm allowSendEvents:true` to the command line.
         # See also ~/.config/Xresources.d/xterm
