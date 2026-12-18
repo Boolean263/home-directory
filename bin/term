@@ -3,6 +3,8 @@
 # This script exists for two reasons:
 # 1) so that I can launch one script to get a terminal emulator without
 #    having to worry about which ones are installed on a given system
+#    (Or their differing command-line options for doing things, which
+#    infuriatingly includes how to launch a program in a terminal)
 # 2) document what I do and don't like about particular terminal emulators
 #    for my future self
 #
@@ -47,6 +49,9 @@ usage()
     cat 1>&2 <<EOT
 This is a wrapper to try and open my preferred terminal with my preferred
 settings. Not all terminals support all settings.
+
+Usage:
+    term [options] [[--] command [command-options]]
 
 Options:
     --which     Show which terminal binary would run
@@ -122,7 +127,7 @@ case "$TERMEMU" in
             -o window.dimensions.columns="$GX" \
             -o window.dimensions.lines="$GY" \
             -qq \
-            ${1+"$@"}
+            ${1+-e "$@"}
     ;;
     */wezterm)
         # Another terminal written in Rust.
@@ -162,7 +167,7 @@ case "$TERMEMU" in
         # others here.
         # Only downside is I need to build it from source to get my tweaks,
         # but it's small and light, so that's not a big deal.
-        exec "$TERMEMU" -g "$GEOMETRY" -f "$FONTFACE:size=$FONTSIZE" ${1+"$@"}
+        exec "$TERMEMU" -g "$GEOMETRY" -f "$FONTFACE:size=$FONTSIZE" ${1+-e "$@"}
     ;;
     */konsole)
         # The terminal that comes with KDE.
@@ -176,7 +181,7 @@ case "$TERMEMU" in
         # konsole doesn't allow much command-line customizing, including
         # fonts.
         # (I wonder how much of this has changed since I wrote the above.)
-        exec "$TERMEMU" --hide-menubar --hide-tabbar ${1+"$@"}
+        exec "$TERMEMU" --hide-menubar --hide-tabbar ${1+-e "$@"}
     ;;
     */*rxvt*)
         # rxvt was my favourite for a long time, because it supports
@@ -186,7 +191,7 @@ case "$TERMEMU" in
         # Still decent though.
         # See also ~/.config/Xresources.d/rxvt
         unset COLORTERM
-        exec "$TERMEMU" -geometry "$GEOMETRY" -fn "xft:$FONTFACE:size=$FONTSIZE" ${1+"$@"}
+        exec "$TERMEMU" -geometry "$GEOMETRY" -fn "xft:$FONTFACE:size=$FONTSIZE" ${1+-e "$@"}
     ;;
     */xterm)
         # The good old classic xterm. Pretty much guaranteed to be on
@@ -196,7 +201,7 @@ case "$TERMEMU" in
         # See also ~/.config/Xresources.d/xterm
         unset COLORTERM
         exec "$TERMEMU" -geometry "$GEOMETRY" -fa "$FONTFACE:size=$FONTSIZE" \
-            -lc ${1+"$@"}
+            -lc ${1+-e "$@"}
     ;;
     */xfce4-terminal)
         # The terminal provided by the xfce4 window system.
@@ -204,8 +209,9 @@ case "$TERMEMU" in
         # for the longest time, which is why it's at the bottom, but I see
         # they've added support now. It produces ^H like many terminals do
         # by default.
+        # See also ~/.config/xfce4/terminal/terminalrc
         exec "$TERMEMU" --geometry="$GEOMETRY" --font="$FONTFACE $FONTSIZE" \
-            --hide-menubar --hide-toolbar --hide-scrollbar ${1+"$@"}
+            --hide-menubar --hide-toolbar --hide-scrollbar ${1+-x "$@"}
     ;;
     */gnome-terminal|*/mate-terminal)
         # The terminal provided by GNOME, and its fork. Truecolor, unicode,
@@ -213,12 +219,12 @@ case "$TERMEMU" in
         # it right now.
         # Possibly because it doesn't allow much/any command-line
         # configuration?
-        exec "$TERMEMU" --geometry="$GEOMETRY" ${1+"$@"}
+        exec "$TERMEMU" --geometry="$GEOMETRY" ${1+-e "$@"}
     ;;
     */lxterminal)
         # Another lightweight terminal, not very customizable.
         # Part of the LXDE desktop environment.
-        exec "$TERMEMU" --geometry="$GEOMETRY" ${1+"$@"}
+        exec "$TERMEMU" --geometry="$GEOMETRY" ${1+-e "$@"}
     ;;
     *)
         echo "No suitable terminal found!" 1>&2

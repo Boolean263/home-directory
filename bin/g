@@ -189,7 +189,7 @@ if($ENV{DISPLAY})   # X but no gvim
         my $dummy = $fh->getline();
         if(close($fh))
         {
-            separate_process($term, '-e', $vim, @vim_args, @ARGV, @vim_tail);
+            separate_process($term, '--', $vim, @vim_args, @ARGV, @vim_tail);
         }
     }
 }
